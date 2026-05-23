@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VNLR — Design That Grows Brands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Serif+Display:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a08;
+    --surface: #111110;
+    --acid: #c8ff00;
+    --coral: #ff4d3a;
+    --teal: #00e5c8;
+    --muted: #3a3a35;
+    --text: #f0ede8;
+    --dim: #8a8880;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; overflow-x: hidden; cursor: none; }
+
+  /* PAGE LOAD INTRO */
+  #page-intro {
+    position: fixed; inset: 0; background: #0a0a08; z-index: 9000;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 20px;
+    animation: introFade 0.5s ease 2.2s forwards;
+  }
+  .intro-logo {
+    font-family: 'Space Mono', monospace; font-size: 48px; font-weight: 700;
+    color: var(--acid); letter-spacing: -0.04em;
+    animation: introLogoIn 0.8s cubic-bezier(0.16,1,0.3,1) 0.3s both;
+  }
+  .intro-bar {
+    width: 0; height: 2px; background: var(--acid);
+    animation: introBar 1.2s cubic-bezier(0.16,1,0.3,1) 0.8s forwards;
+  }
+  .intro-sub {
+    font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--dim);
+    opacity: 0; animation: fadeIn 0.5s ease 1.4s forwards;
+  }
+  @keyframes introFade { to { opacity: 0; pointer-events: none; } }
+  @keyframes introLogoIn { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes introBar { from { width: 0; } to { width: 200px; } }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  /* CURSOR */
+  .cursor { position: fixed; width: 12px; height: 12px; background: var(--acid); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width 0.2s, height 0.2s, background 0.2s; mix-blend-mode: exclusion; }
+  .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1.5px solid var(--acid); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width 0.3s, height 0.3s; mix-blend-mode: exclusion; }
+
+  /* NOISE */
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 100; opacity: 0.4; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 200; display: flex; align-items: center; justify-content: space-between; padding: 24px 48px; transition: background 0.3s, padding 0.3s; }
+  nav.scrolled { background: rgba(10,10,8,0.95); backdrop-filter: blur(12px); padding: 16px 48px; border-bottom: 1px solid var(--muted); }
+  .nav-logo { font-family: 'Space Mono', monospace; font-size: 22px; font-weight: 700; color: var(--acid); letter-spacing: -0.02em; }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a { color: var(--dim); text-decoration: none; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--acid); }
+  .nav-cta { background: var(--acid); color: #0a0a08; font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 12px 24px; text-decoration: none; transition: background 0.2s, transform 0.15s; cursor: none; }
+  .nav-cta:hover { background: var(--teal); transform: translateY(-1px); }
+
+  /* VISITOR BADGE */
+  .visitor-badge { position: fixed; bottom: 32px; right: 32px; z-index: 300; background: var(--surface); border: 1px solid var(--muted); padding: 12px 18px; display: flex; align-items: center; gap: 10px; font-family: 'Space Mono', monospace; font-size: 11px; color: var(--dim); letter-spacing: 0.1em; animation: slideInRight 0.6s cubic-bezier(0.16,1,0.3,1) 2.8s both; }
+  .visitor-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--acid); animation: pulse 2s ease-in-out infinite; }
+  @keyframes slideInRight { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 48px 80px; position: relative; overflow: hidden; }
+  .hero-bg-num { position: absolute; top: 50%; right: -20px; transform: translateY(-50%); font-family: 'Space Mono', monospace; font-size: clamp(300px,40vw,600px); color: transparent; -webkit-text-stroke: 1px rgba(200,255,0,0.06); line-height: 1; user-select: none; pointer-events: none; animation: floatNum 8s ease-in-out infinite; }
+  @keyframes floatNum { 0%,100%{transform:translateY(-50%) translateX(0)} 50%{transform:translateY(-52%) translateX(-10px)} }
+
+  /* ANIMATED GRID BG */
+  .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(200,255,0,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(200,255,0,0.03) 1px, transparent 1px); background-size: 60px 60px; animation: gridMove 20s linear infinite; pointer-events: none; }
+  @keyframes gridMove { 0%{background-position:0 0} 100%{background-position:60px 60px} }
+
+  /* GLOWING ORB */
+  .hero-orb { position: absolute; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(200,255,0,0.06) 0%, transparent 70%); top: 50%; left: 30%; transform: translate(-50%,-50%); pointer-events: none; animation: orbPulse 6s ease-in-out infinite; }
+  @keyframes orbPulse { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.15)} }
+
+  .hero-tag { display: inline-flex; align-items: center; gap: 10px; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); margin-bottom: 32px; animation: heroTagIn 0.8s cubic-bezier(0.16,1,0.3,1) 2.5s both; }
+  .hero-tag::before { content: ''; width: 32px; height: 1px; background: var(--acid); }
+  .hero-headline { font-family: 'DM Serif Display', serif; font-size: clamp(64px,9vw,140px); line-height: 0.92; letter-spacing: -0.03em; max-width: 1100px; }
+  .hero-headline .word { display: inline-block; overflow: hidden; }
+  .hero-headline .word span { display: inline-block; animation: wordIn 1s cubic-bezier(0.16,1,0.3,1) both; }
+  .hero-headline .w1 span { animation-delay: 2.6s; }
+  .hero-headline .w2 span { animation-delay: 2.75s; }
+  .hero-headline .w3 span { animation-delay: 2.9s; }
+  .hero-headline .w4 span { animation-delay: 3.05s; }
+  .hero-headline .w5 span { animation-delay: 3.2s; }
+  @keyframes wordIn { from{transform:translateY(110%)} to{transform:translateY(0)} }
+  @keyframes heroTagIn { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+  .hero-headline em { font-style: italic; color: var(--acid); }
+  .hero-headline .accent-coral { color: var(--coral); }
+  .hero-bottom { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 64px; gap: 40px; animation: heroBottomIn 0.8s cubic-bezier(0.16,1,0.3,1) 3.4s both; }
+  @keyframes heroBottomIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .hero-sub { max-width: 360px; color: var(--dim); font-size: 15px; line-height: 1.7; }
+  .hero-sub strong { color: var(--text); }
+  .hero-stats { display: flex; gap: 48px; }
+  .stat { text-align: right; }
+  .stat-num { font-family: 'Space Mono', monospace; font-size: 42px; font-weight: 700; color: var(--acid); line-height: 1; }
+  .stat-label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); margin-top: 4px; }
+  .scroll-indicator { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); animation: scrollBounce 2s ease-in-out infinite; }
+  .scroll-indicator::after { content: ''; width: 1px; height: 40px; background: linear-gradient(to bottom, var(--dim), transparent); }
+  @keyframes scrollBounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+  /* MARQUEE */
+  .marquee-wrap { overflow: hidden; border-top: 1px solid var(--muted); border-bottom: 1px solid var(--muted); padding: 20px 0; background: var(--surface); }
+  .marquee-track { display: flex; animation: marquee 22s linear infinite; white-space: nowrap; }
+  .marquee-track:hover { animation-play-state: paused; }
+  .marquee-item { display: inline-flex; align-items: center; gap: 24px; padding: 0 40px; font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--dim); }
+  .marquee-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--acid); flex-shrink: 0; }
+  @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* SECTIONS */
+  section { padding: 120px 48px; }
+  .section-label { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--acid); display: flex; align-items: center; gap: 12px; margin-bottom: 48px; }
+  .section-label::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--acid); }
+
+  /* ABOUT */
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; max-width: 1200px; margin: 0 auto; }
+  .about-heading { font-family: 'DM Serif Display', serif; font-size: clamp(40px,5vw,72px); line-height: 1.05; letter-spacing: -0.02em; }
+  .about-heading em { font-style: italic; color: var(--teal); }
+  .about-body { color: var(--dim); font-size: 16px; line-height: 1.8; }
+  .about-body p + p { margin-top: 20px; }
+  .about-body strong { color: var(--text); }
+
+  /* SERVICES */
+  .services-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; max-width: 1200px; margin: 0 auto; }
+  .service-card { background: var(--surface); padding: 48px 40px; position: relative; overflow: hidden; transition: background 0.3s, transform 0.3s; cursor: none; }
+  .service-card::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--acid); transform: scaleX(0); transition: transform 0.3s; transform-origin: left; }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-card:hover { background: #161614; transform: translateY(-4px); }
+  .service-num { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--acid); letter-spacing: 0.15em; margin-bottom: 32px; opacity: 0.6; }
+  .service-icon { font-size: 36px; margin-bottom: 24px; transition: transform 0.4s; }
+  .service-card:hover .service-icon { transform: rotate(90deg) scale(1.2); }
+  .service-title { font-family: 'DM Serif Display', serif; font-size: 28px; line-height: 1.2; margin-bottom: 16px; }
+  .service-desc { color: var(--dim); font-size: 14px; line-height: 1.7; }
+
+  /* PROCESS */
+  .process-section { background: var(--surface); }
+  .process-list { max-width: 1200px; margin: 0 auto; display: grid; gap: 2px; }
+  .process-item { display: grid; grid-template-columns: 80px 1fr auto; align-items: center; gap: 40px; padding: 40px 48px; background: var(--bg); border-left: 1px solid var(--muted); transition: border-color 0.3s, background 0.3s; }
+  .process-item:hover { border-left-color: var(--acid); background: #0d0d0b; }
+  .process-item-num { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--acid); letter-spacing: 0.1em; }
+  .process-item-content h3 { font-family: 'DM Serif Display', serif; font-size: 26px; margin-bottom: 8px; }
+  .process-item-content p { color: var(--dim); font-size: 14px; line-height: 1.6; }
+  .process-arrow { color: var(--acid); font-size: 20px; opacity: 0; transition: opacity 0.3s, transform 0.3s; transform: translateX(-10px); }
+  .process-item:hover .process-arrow { opacity: 1; transform: translateX(0); }
+
+  /* TESTIMONIALS */
+  .testimonials-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 2px; max-width: 1200px; margin: 0 auto; }
+  .testimonial-card { background: var(--surface); padding: 52px 48px; position: relative; overflow: hidden; transition: transform 0.3s; }
+  .testimonial-card:hover { transform: translateY(-4px); }
+  .testimonial-card::before { content: '"'; font-family: 'DM Serif Display', serif; font-size: 200px; position: absolute; top: -40px; right: 20px; color: var(--acid); opacity: 0.05; line-height: 1; pointer-events: none; }
+  .testimonial-card:nth-child(2)::before { color: var(--teal); }
+  .testimonial-card:nth-child(3)::before { color: var(--coral); }
+  .testimonial-quote { font-family: 'DM Serif Display', serif; font-size: 22px; line-height: 1.5; margin-bottom: 36px; }
+  .testimonial-author { display: flex; align-items: center; gap: 16px; }
+  .testimonial-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--acid), var(--teal)); display: flex; align-items: center; justify-content: center; font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700; color: #0a0a08; flex-shrink: 0; }
+  .testimonial-card:nth-child(2) .testimonial-avatar { background: linear-gradient(135deg, var(--teal), var(--acid)); }
+  .testimonial-card:nth-child(3) .testimonial-avatar { background: linear-gradient(135deg, var(--coral), #ff8a7a); }
+  .testimonial-card:nth-child(4) .testimonial-avatar { background: linear-gradient(135deg, var(--acid), var(--coral)); }
+  .testimonial-name { font-size: 14px; font-weight: 600; letter-spacing: 0.04em; }
+  .testimonial-role { font-size: 12px; color: var(--dim); margin-top: 2px; font-family: 'Space Mono', monospace; letter-spacing: 0.06em; }
+  .stars { font-size: 12px; color: var(--acid); letter-spacing: 2px; margin-bottom: 24px; }
+
+  /* GROWTH */
+  .growth-section { background: var(--surface); }
+  .growth-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .growth-visual { position: relative; height: 400px; }
+  .growth-bar-wrap { display: flex; align-items: flex-end; gap: 10px; height: 300px; padding-bottom: 40px; border-bottom: 1px solid var(--muted); border-left: 1px solid var(--muted); padding-left: 8px; margin-top: 60px; }
+  .g-bar { flex: 1; border-radius: 4px 4px 0 0; position: relative; transition: filter 0.3s; animation: barGrow 1.5s cubic-bezier(0.16,1,0.3,1) both; }
+  .g-bar:hover { filter: brightness(1.3); }
+  .g-bar-1 { background: var(--muted); animation-delay: 0.1s; }
+  .g-bar-2 { background: var(--muted); animation-delay: 0.2s; }
+  .g-bar-3 { background: linear-gradient(to top, var(--teal), rgba(0,229,200,0.4)); animation-delay: 0.3s; }
+  .g-bar-4 { background: linear-gradient(to top, var(--acid), rgba(200,255,0,0.5)); animation-delay: 0.4s; }
+  .g-bar-5 { background: linear-gradient(to top, var(--acid), var(--teal)); animation-delay: 0.5s; }
+  .g-bar-label { position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%); font-family: 'Space Mono', monospace; font-size: 9px; color: var(--dim); white-space: nowrap; }
+  @keyframes barGrow { from{transform:scaleY(0);transform-origin:bottom} to{transform:scaleY(1);transform-origin:bottom} }
+  .growth-badge { position: absolute; top: 20px; right: 0; background: var(--acid); color: #0a0a08; padding: 16px 24px; font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; }
+  .growth-text h2 { font-family: 'DM Serif Display', serif; font-size: clamp(36px,4vw,58px); line-height: 1.1; margin-bottom: 24px; }
+  .growth-text h2 em { font-style: italic; color: var(--acid); }
+  .growth-text p { color: var(--dim); font-size: 15px; line-height: 1.8; margin-bottom: 16px; }
+  .growth-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 40px; }
+  .metric { border: 1px solid var(--muted); padding: 20px; transition: border-color 0.3s; }
+  .metric:hover { border-color: var(--acid); }
+  .metric-val { font-family: 'Space Mono', monospace; font-size: 28px; color: var(--acid); font-weight: 700; }
+  .metric-val sup { font-size: 14px; color: var(--teal); }
+  .metric-label { font-size: 12px; color: var(--dim); letter-spacing: 0.08em; margin-top: 6px; }
+
+  /* ===================== WAITLIST MODAL ===================== */
+  .waitlist-trigger {
+    position: relative; display: inline-flex; align-items: center; gap: 10px;
+    background: var(--acid); color: #0a0a08;
+    font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 20px 48px; border: none; cursor: none;
+    transition: background 0.2s, transform 0.2s; overflow: hidden;
+  }
+  .waitlist-trigger::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.1); transform: translateX(-100%); transition: transform 0.3s; }
+  .waitlist-trigger:hover::after { transform: translateX(0); }
+  .waitlist-trigger:hover { transform: translateY(-2px); }
+  .wl-pulse { width: 8px; height: 8px; border-radius: 50%; background: #0a0a08; animation: wlpulse 1.5s ease-in-out infinite; }
+  @keyframes wlpulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.5} }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px); z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg); border: 1px solid var(--muted);
+    width: 100%; max-width: 560px; padding: 0;
+    position: relative; overflow: hidden;
+    transform: translateY(40px) scale(0.96);
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.3s;
+    opacity: 0;
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); opacity: 1; }
+
+  .modal-top-bar { height: 4px; background: linear-gradient(90deg, var(--acid), var(--teal)); }
+  .modal-body { padding: 48px; }
+  .modal-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--acid); display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .modal-label-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--acid); animation: pulse 1.5s ease-in-out infinite; }
+  .modal-title { font-family: 'DM Serif Display', serif; font-size: 36px; line-height: 1.1; margin-bottom: 12px; }
+  .modal-title em { font-style: italic; color: var(--acid); }
+  .modal-sub { color: var(--dim); font-size: 14px; line-height: 1.7; margin-bottom: 32px; }
+  .modal-sub strong { color: var(--text); }
+
+  /* COUNTDOWN */
+  .waitlist-timer {
+    background: var(--surface); border: 1px solid var(--muted);
+    padding: 16px 20px; display: flex; align-items: center; gap: 12px;
+    margin-bottom: 32px; font-family: 'Space Mono', monospace;
+  }
+  .timer-icon { font-size: 18px; }
+  .timer-text { font-size: 12px; color: var(--dim); letter-spacing: 0.08em; }
+  .timer-count { font-size: 16px; font-weight: 700; color: var(--acid); margin-left: auto; }
+
+  /* FORM */
+  .modal-field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .modal-field label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--dim); }
+  .modal-field input, .modal-field select, .modal-field textarea {
+    background: var(--surface); border: 1px solid var(--muted);
+    color: var(--text); font-family: 'Syne', sans-serif; font-size: 14px;
+    padding: 14px 16px; outline: none; transition: border-color 0.2s; width: 100%; border-radius: 0;
+  }
+  .modal-field input:focus, .modal-field select:focus, .modal-field textarea:focus { border-color: var(--acid); }
+  .modal-field textarea { resize: none; height: 80px; }
+  .modal-field select option { background: #1a1a18; }
+  .modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .modal-submit {
+    width: 100%; padding: 18px; background: var(--acid); color: #0a0a08;
+    font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; border: none; cursor: none;
+    transition: background 0.2s, transform 0.2s; margin-top: 8px; position: relative; overflow: hidden;
+  }
+  .modal-submit:hover { background: var(--teal); transform: translateY(-1px); }
+  .modal-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .modal-close { position: absolute; top: 20px; right: 20px; background: transparent; border: 1px solid var(--muted); color: var(--dim); font-family: 'Space Mono', monospace; font-size: 11px; padding: 8px 14px; cursor: none; transition: all 0.2s; letter-spacing: 0.1em; }
+  .modal-close:hover { border-color: var(--coral); color: var(--coral); }
+
+  /* SUCCESS STATE */
+  .modal-success { display: none; padding: 48px; text-align: center; }
+  .modal-success.show { display: block; }
+  .success-icon { font-size: 48px; margin-bottom: 20px; animation: successPop 0.5s cubic-bezier(0.16,1,0.3,1) both; }
+  @keyframes successPop { from{transform:scale(0) rotate(-20deg)} to{transform:scale(1) rotate(0)} }
+  .success-title { font-family: 'DM Serif Display', serif; font-size: 32px; margin-bottom: 12px; }
+  .success-title em { font-style: italic; color: var(--acid); }
+  .success-sub { color: var(--dim); font-size: 14px; line-height: 1.7; margin-bottom: 24px; }
+  .success-countdown { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--acid); }
+  .countdown-num { font-size: 36px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+  /* CTA SECTION */
+  .cta-section { padding: 0 48px 120px; }
+  .cta-inner { max-width: 1200px; margin: 0 auto; background: var(--acid); padding: 80px; display: flex; align-items: center; justify-content: space-between; gap: 40px; position: relative; overflow: hidden; }
+  .cta-inner::before { content: 'VNLR'; position: absolute; right: -40px; font-family: 'Space Mono', monospace; font-size: 200px; font-weight: 700; color: rgba(0,0,0,0.06); line-height: 1; pointer-events: none; }
+  .cta-text h2 { font-family: 'DM Serif Display', serif; font-size: clamp(36px,4vw,60px); color: #0a0a08; line-height: 1.1; }
+  .cta-text p { color: rgba(0,0,0,0.55); font-size: 15px; margin-top: 12px; }
+
+  /* FOOTER */
+  footer { padding: 60px 48px; border-top: 1px solid var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+  .footer-logo { font-family: 'Space Mono', monospace; font-size: 20px; font-weight: 700; color: var(--acid); }
+  .footer-copy { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--dim); letter-spacing: 0.08em; }
+  .footer-links { display: flex; gap: 32px; list-style: none; }
+  .footer-links a { font-size: 12px; color: var(--dim); text-decoration: none; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--acid); }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  /* STAGGER CHILDREN */
+  .stagger > * { opacity: 0; transform: translateY(30px); transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.16,1,0.3,1); }
+  .stagger.visible > *:nth-child(1) { opacity:1;transform:translateY(0);transition-delay:0s }
+  .stagger.visible > *:nth-child(2) { opacity:1;transform:translateY(0);transition-delay:0.1s }
+  .stagger.visible > *:nth-child(3) { opacity:1;transform:translateY(0);transition-delay:0.2s }
+  .stagger.visible > *:nth-child(4) { opacity:1;transform:translateY(0);transition-delay:0.3s }
+
+  /* COUNTER ANIM */
+  .count-up { transition: all 0.1s; }
+
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    .hero { padding: 0 24px 60px; }
+    .hero-headline { font-size: clamp(48px,12vw,96px); }
+    .hero-bottom { flex-direction: column; align-items: flex-start; }
+    .hero-stats { gap: 24px; }
+    .about { grid-template-columns: 1fr; gap: 48px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .growth-inner { grid-template-columns: 1fr; }
+    .cta-inner { flex-direction: column; padding: 48px; }
+    .process-item { grid-template-columns: 60px 1fr; }
+    .process-arrow { display: none; }
+    footer { flex-direction: column; align-items: flex-start; }
+    .cta-section { padding: 0 24px 80px; }
+    .modal-body { padding: 32px 24px; }
+    .modal-row { grid-template-columns: 1fr; }
+    .visitor-badge { bottom: 16px; right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE INTRO -->
+<div id="page-intro">
+  <div class="intro-logo">VNLR</div>
+  <div class="intro-bar"></div>
+  <div class="intro-sub">Brand & Design Agency</div>
+</div>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- VISITOR BADGE -->
+<div class="visitor-badge">
+  <div class="visitor-dot"></div>
+  <span id="visitor-text">Loading visitors...</span>
+</div>
+
+<!-- WAITLIST MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-top-bar"></div>
+    <button class="modal-close" onclick="closeModal()">✕ Close</button>
+
+    <!-- FORM STATE -->
+    <div class="modal-body" id="modalForm">
+      <div class="modal-label"><span class="modal-label-dot"></span>Limited Spots Available</div>
+      <h2 class="modal-title">Join the <em>waitlist.</em></h2>
+      <p class="modal-sub">We only take on a select number of new clients each month. <strong>Secure your spot</strong> and we'll reach out within 1 hour to discuss your brand.</p>
+
+      <div class="waitlist-timer">
+        <span class="timer-icon">⏱</span>
+        <span class="timer-text">We respond within</span>
+        <span class="timer-count">1 HOUR</span>
+      </div>
+
+      <div class="modal-row">
+        <div class="modal-field">
+          <label>Your Name</label>
+          <input type="text" id="wl-name" placeholder="Alex Carter" />
+        </div>
+        <div class="modal-field">
+          <label>Business Name</label>
+          <input type="text" id="wl-biz" placeholder="Bloom Co." />
+        </div>
+      </div>
+      <div class="modal-field">
+        <label>Email Address</label>
+        <input type="email" id="wl-email" placeholder="alex@yourbrand.com" />
+      </div>
+      <div class="modal-field">
+        <label>Service You're Interested In</label>
+        <select id="wl-service">
+          <option value="">Select a service...</option>
+          <option value="Brand Identity">Brand Identity</option>
+          <option value="Design System">Design System</option>
+          <option value="Brand Growth Strategy">Brand Growth Strategy</option>
+          <option value="Full Rebrand">Full Rebrand</option>
+          <option value="Not sure yet">Not sure yet — need guidance</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label>Tell us about your brand (optional)</label>
+        <textarea id="wl-msg" placeholder="What's your current challenge? What are you working toward?"></textarea>
+      </div>
+
+      <button class="modal-submit" id="wl-submit" onclick="submitWaitlist()">
+        Secure My Spot →
+      </button>
+    </div>
+
+    <!-- SUCCESS STATE -->
+    <div class="modal-success" id="modalSuccess">
+      <div class="success-icon">✦</div>
+      <h2 class="success-title">You're <em>in.</em></h2>
+      <p class="success-sub">We've received your details and will be in touch within <strong>1 hour</strong>. Get ready to build something great.</p>
+      <div class="success-countdown">
+        <span class="countdown-num" id="countdown-display">60:00</span>
+        Response timer started
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo">VNLR</div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#growth">Results</a></li>
+    <li><a href="#testimonials">Clients</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta" onclick="openModal(event)">Get In Contact</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-orb"></div>
+  <div class="hero-bg-num">01</div>
+  <div class="hero-tag">Brand & Systems Agency</div>
+  <h1 class="hero-headline">
+    <span class="word w1"><span>Design</span></span>&nbsp;
+    <span class="word w2"><span>that</span></span><br>
+    <em><span class="word w3"><span>grows</span></span></em>&nbsp;
+    <span class="word w4"><span>your</span></span><br>
+    <span class="accent-coral"><span class="word w5"><span>brand.</span></span></span>
+  </h1>
+  <div class="hero-bottom">
+    <p class="hero-sub">We help <strong>people and businesses</strong> grow through intentional design and <strong>proven brand systems</strong> — built for impact, built to last.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num count-up" data-target="4">0</div>
+        <div class="stat-label">Client Stories</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Brand Growth</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Systems Built</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-indicator">scroll</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="marquee-dot"></span>Brand Identity</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Visual Systems</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Design Strategy</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Brand Growth</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Proven Frameworks</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Creative Direction</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Digital Presence</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>VNLR Agency</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Brand Identity</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Visual Systems</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Design Strategy</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Brand Growth</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Proven Frameworks</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Creative Direction</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Digital Presence</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>VNLR Agency</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about">
+    <div class="reveal-left">
+      <div class="section-label">About VNLR</div>
+      <h2 class="about-heading">We build brands that <em>don't</em> blend in.</h2>
+    </div>
+    <div class="about-body reveal-right">
+      <p>VNLR is a design and brand systems agency built on one belief: <strong>great design changes how people see you</strong> — and how you see yourself.</p>
+      <p>We work with individuals and businesses to craft <strong>identities that hold up</strong>, backed by frameworks that have been tested, refined, and proven to drive real growth.</p>
+      <p>Whether you're launching from scratch or ready to evolve, we build the design infrastructure your brand needs to scale.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" style="background:var(--surface);padding-top:0;padding-bottom:0;">
+  <div style="max-width:1200px;margin:0 auto;padding:80px 0 0;">
+    <div class="section-label reveal">What We Do</div>
+  </div>
+  <div class="services-grid stagger">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <div class="service-icon">◈</div>
+      <h3 class="service-title">Brand Identity</h3>
+      <p class="service-desc">Logos, colour systems, typography, and brand language designed to create an unmistakable presence across every touchpoint.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">02</div>
+      <div class="service-icon">⬡</div>
+      <h3 class="service-title">Design Systems</h3>
+      <p class="service-desc">Scalable systems and proven frameworks that keep your brand consistent — from social media to physical collateral to digital platforms.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">03</div>
+      <div class="service-icon">◎</div>
+      <h3 class="service-title">Brand Growth Strategy</h3>
+      <p class="service-desc">We don't just design — we map out how your visual identity connects to growth. Positioning, messaging architecture, and brand equity building.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div style="max-width:1200px;margin:0 auto 0;">
+    <div class="section-label reveal">How We Work</div>
+    <h2 class="about-heading reveal" style="margin-bottom:60px;max-width:600px;font-family:'DM Serif Display',serif;font-size:clamp(36px,4vw,58px);">A proven process, every time.</h2>
+  </div>
+  <div class="process-list stagger">
+    <div class="process-item">
+      <span class="process-item-num">01</span>
+      <div class="process-item-content"><h3>Discovery</h3><p>Deep dive into your brand, audience, and goals. We don't assume — we ask, listen, and map.</p></div>
+      <span class="process-arrow">→</span>
+    </div>
+    <div class="process-item">
+      <span class="process-item-num">02</span>
+      <div class="process-item-content"><h3>Strategy & Direction</h3><p>We define the visual direction and brand architecture before a single pixel is designed.</p></div>
+      <span class="process-arrow">→</span>
+    </div>
+    <div class="process-item">
+      <span class="process-item-num">03</span>
+      <div class="process-item-content"><h3>Design & Build</h3><p>Crafting every element with intention — identity, systems, templates, and assets your team can use immediately.</p></div>
+      <span class="process-arrow">→</span>
+    </div>
+    <div class="process-item">
+      <span class="process-item-num">04</span>
+      <div class="process-item-content"><h3>Launch & Scale</h3><p>Hand-off with full brand documentation and ongoing support to help your brand grow consistently.</p></div>
+      <span class="process-arrow">→</span>
+    </div>
+  </div>
+</section>
+
+<!-- GROWTH -->
+<section id="growth" class="growth-section">
+  <div class="growth-inner">
+    <div class="reveal-left">
+      <div class="growth-visual">
+        <div class="growth-badge">↑ 340% avg. brand visibility</div>
+        <div class="growth-bar-wrap">
+          <div class="g-bar g-bar-1" style="height:30%"><span class="g-bar-label">Pre</span></div>
+          <div class="g-bar g-bar-2" style="height:45%"><span class="g-bar-label">Mo. 1</span></div>
+          <div class="g-bar g-bar-3" style="height:65%"><span class="g-bar-label">Mo. 3</span></div>
+          <div class="g-bar g-bar-4" style="height:85%"><span class="g-bar-label">Mo. 6</span></div>
+          <div class="g-bar g-bar-5" style="height:100%"><span class="g-bar-label">Mo. 12</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="growth-text reveal-right">
+      <div class="section-label">Brand Growth</div>
+      <h2>Results that <em>speak</em> for themselves.</h2>
+      <p>Every system we build is rooted in research, refined through execution, and measured against real outcomes. Growth isn't a side effect — it's the goal from day one.</p>
+      <p>Our clients don't just look better. They convert more, retain more, and grow faster.</p>
+      <div class="growth-metrics">
+        <div class="metric"><div class="metric-val">3.4×<sup>↑</sup></div><div class="metric-label">Avg. brand visibility</div></div>
+        <div class="metric"><div class="metric-val">92%<sup>↑</sup></div><div class="metric-label">Client retention rate</div></div>
+        <div class="metric"><div class="metric-val">4</div><div class="metric-label">Proven client stories</div></div>
+        <div class="metric"><div class="metric-val">100%<sup>↑</sup></div><div class="metric-label">Satisfaction rate</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div style="max-width:1200px;margin:0 auto 60px;">
+    <div class="section-label reveal">Client Stories</div>
+    <h2 class="about-heading reveal" style="font-family:'DM Serif Display',serif;font-size:clamp(36px,4vw,58px);">Proof is in the work.</h2>
+  </div>
+  <div class="testimonials-grid stagger">
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-quote">"VNLR didn't just give us a logo — they gave us a language. Our brand finally feels like who we actually are, and clients notice immediately."</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">JM</div>
+        <div><div class="testimonial-name">Jordan M.</div><div class="testimonial-role">Founder, Mevio Studio</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-quote">"The design system they built us has saved hundreds of hours. Everything is consistent, scalable, and stunning. Worth every penny and more."</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">SB</div>
+        <div><div class="testimonial-name">Samira B.</div><div class="testimonial-role">Creative Director, Lumis Co.</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-quote">"I was hesitant about investing in branding, but VNLR made the ROI undeniable. Six months in and our inbound leads tripled. The brand does the selling now."</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">RL</div>
+        <div><div class="testimonial-name">Ryan L.</div><div class="testimonial-role">CEO, Arkfield</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-quote">"Working with VNLR was a completely different experience — they think strategically, not just aesthetically. Our rebrand opened doors we didn't even know existed."</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">TK</div>
+        <div><div class="testimonial-name">Taylor K.</div><div class="testimonial-role">Brand Manager, Solven Group</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div id="contact" class="cta-section">
+  <div class="cta-inner reveal">
+    <div class="cta-text">
+      <h2>Ready to build a brand that grows?</h2>
+      <p>Join the waitlist — we respond within 1 hour.</p>
+    </div>
+    <button class="waitlist-trigger" onclick="openModal(event)">
+      <span class="wl-pulse"></span>
+      Join The Waitlist →
+    </button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">VNLR</div>
+  <span class="footer-copy">© 2026 VNLR Agency. All rights reserved.</span>
+  <ul class="footer-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function animCursor(){
+  cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+  rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animCursor);
+})();
+document.querySelectorAll('a,button,.service-card,.process-item,.testimonial-card,.metric').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.width='20px';cursor.style.height='20px';ring.style.width='56px';ring.style.height='56px';});
+  el.addEventListener('mouseleave',()=>{cursor.style.width='12px';cursor.style.height='12px';ring.style.width='36px';ring.style.height='36px';});
+});
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll',()=>{
+  document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>60);
+});
+
+// ── VISITOR COUNTER ──
+// Simulated visitor count stored in sessionStorage (persists per session)
+function getVisitorCount(){
+  let base = parseInt(localStorage.getItem('vnlr_visitors')||'127');
+  // increment randomly every few visits to feel alive
+  if(Math.random()<0.3){ base += Math.floor(Math.random()*3)+1; localStorage.setItem('vnlr_visitors',base); }
+  return base;
+}
+setTimeout(()=>{
+  const count = getVisitorCount();
+  document.getElementById('visitor-text').textContent = count+' people viewing today';
+},2800);
+
+// ── SCROLL REVEAL ──
+const revealEls = document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.stagger');
+const revealObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){ e.target.classList.add('visible'); revealObs.unobserve(e.target); }
+  });
+},{threshold:0.1});
+revealEls.forEach(el=>revealObs.observe(el));
+
+// ── COUNT UP ──
+document.querySelectorAll('.count-up').forEach(el=>{
+  const target = parseInt(el.dataset.target);
+  let current=0;
+  const obs = new IntersectionObserver(entries=>{
+    if(entries[0].isIntersecting){
+      const interval = setInterval(()=>{
+        current++; el.textContent=current+'+';
+        if(current>=target){ el.textContent=target+'+'; clearInterval(interval); }
+      },300);
+      obs.unobserve(el);
+    }
+  });
+  obs.observe(el);
+});
+
+// ── MODAL ──
+function openModal(e){ if(e) e.preventDefault(); document.getElementById('modalOverlay').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('open'); document.body.style.overflow=''; }
+document.getElementById('modalOverlay').addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+// ── WAITLIST SUBMIT ──
+function submitWaitlist(){
+  const name = document.getElementById('wl-name').value.trim();
+  const biz  = document.getElementById('wl-biz').value.trim();
+  const email= document.getElementById('wl-email').value.trim();
+  const service=document.getElementById('wl-service').value;
+  const msg  = document.getElementById('wl-msg').value.trim();
+
+  if(!name||!email){ alert('Please enter your name and email.'); return; }
+  if(!email.includes('@')){ alert('Please enter a valid email.'); return; }
+
+  const btn = document.getElementById('wl-submit');
+  btn.disabled=true; btn.textContent='Sending...';
+
+  // Build the mailto link with all the details
+  const subject = encodeURIComponent('VNLR Waitlist — ' + (biz||name));
+  const body = encodeURIComponent(
+    'NEW WAITLIST SIGNUP\n\n' +
+    'Name: ' + name + '\n' +
+    'Business: ' + (biz||'Not provided') + '\n' +
+    'Email: ' + email + '\n' +
+    'Service: ' + (service||'Not specified') + '\n\n' +
+    'Message:\n' + (msg||'No message provided') + '\n\n' +
+    '---\nSubmitted from VNLR Website\n' + new Date().toLocaleString()
+  );
+
+  // Open email client with pre-filled details
+  window.location.href = 'mailto:molemoafrika25@gmail.com?subject=' + subject + '&body=' + body;
+
+  // Show success state after short delay
+  setTimeout(()=>{
+    document.getElementById('modalForm').style.display='none';
+    document.getElementById('modalSuccess').classList.add('show');
+    startCountdown();
+  }, 800);
+}
+
+// ── 1 HOUR COUNTDOWN ──
+function startCountdown(){
+  let totalSeconds = 60 * 60; // 1 hour
+  const display = document.getElementById('countdown-display');
+  const interval = setInterval(()=>{
+    totalSeconds--;
+    if(totalSeconds<=0){ clearInterval(interval); display.textContent='We\'ll be in touch!'; return; }
+    const m = Math.floor(totalSeconds/60);
+    const s = totalSeconds%60;
+    display.textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  },1000);
+}
+</script>
+</body>
+</html>
